@@ -12,7 +12,7 @@ from pokemondb_net_scrapers.models.character import BaseStats
 from pokemondb_net_scrapers.models.game_move import GameMove
 from pokemondb_net_scrapers.shared.infocard_html import InfocardTag
 from pokemondb_net_scrapers.utils import parsing
-from scraping_shared import web
+from pokemondb_net_scrapers.shared import web
 
 __all__ = [
     "CharacterDetailPage",
@@ -28,8 +28,7 @@ _LEARNED_BY_HEADERS = ("Lv.", "HM", "TM")
 
 class NationalDexPage:
     def __init__(self, url: str) -> None:
-        markup = web.getHtml(url)
-        self._parser = web.getHtmlParser(markup)
+        self._parser = web.createHtmlParserFromUrl(url)
 
     def select_infocards_by_generation(self) -> list[list[InfocardTag]]:
         """One list of InfocardTags per generation section, in generation order."""

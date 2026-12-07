@@ -20,7 +20,11 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=9.1",
+    "yapf>=0.43",
 ]
+
+[tool.yapf]
+indent_width = 2
 
 [tool.hatch.version]
 source = "vcs"

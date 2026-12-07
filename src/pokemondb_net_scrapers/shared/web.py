@@ -7,6 +7,9 @@ def getHtml(url):
   response = urllib.request.urlopen(request)
   return response.read()
 
+def createHtmlParserFromUrl(url):
+  markup = getHtml(url)
+  return getHtmlParser(markup)
 
 def getHtmlParser(markup):
 	return BeautifulSoup(markup, "html.parser")
