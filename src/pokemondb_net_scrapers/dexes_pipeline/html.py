@@ -1,5 +1,5 @@
 from pokemondb_net_scrapers.shared.infocard_html import InfocardTag
-from scraping_shared import web
+from pokemondb_net_scrapers.shared import web
 
 
 class DexPage:
