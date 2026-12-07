@@ -1,11 +1,10 @@
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_snake
 
-from ..config import settings
 
 class Dex(BaseModel):
   # Auto-generates snake_case aliases (dexId -> dex_id, etc.) so
-  # model_dump(by_alias=True) lines up with csv_exporter's registered header.
+  # model_dump(by_alias=True) / pokedex_models.csv line up with CSV headers.
   # populate_by_name keeps the camelCase field names usable for construction.
   model_config = ConfigDict(alias_generator=to_snake, populate_by_name=True)
 
@@ -28,9 +27,3 @@ class Dex(BaseModel):
     for fieldName, value in zip(('dexId', 'nameId', 'name', 'alternateName', 'gen'), args):
       data.setdefault(fieldName, value)
     super().__init__(**data)
-
-  def toCsvString(self):
-    return "{0},{1},\"{2}\",\"{3}\",{4}\n".format(self.dexId, self.nameId, self.name, self.alternateName, self.gen)
-
-  def getUrl(self):
-    return settings.base_dex_url + "game/" + self.nameId

@@ -1,5 +1,5 @@
 import pokemondb_net_scrapers as scrapers
-from pokemondb_net_scrapers.models.character_seed import CharacterSeed
+from pokedex_models.character_seed import CharacterSeed
 
 
 def test_facade_functions_are_the_package_surface():
@@ -17,7 +17,7 @@ def test_list_seed_characters_uses_the_national_dex_url(monkeypatch):
 
     def fake_list(self):
         seen["url"] = self._page
-        return [CharacterSeed("Bulbasaur")]
+        return [CharacterSeed("Bulbasaur", nameId="bulbasaur")]
 
     monkeypatch.setattr(
         "pokemondb_net_scrapers.characters_pipeline.national_dex_scraper.NationalDexPage",

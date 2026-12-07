@@ -17,9 +17,6 @@ class DexCharacter(BaseModel):
             data.setdefault(field_name, value)
         super().__init__(**data)
 
-    def toCsvString(self) -> str:
-        return "{0},{1},{2},\"{3}\"\n".format(self.gameId, self.characterId, self.pokemonId, self.thumbnailImage)
-
 
 class GameCharacter(BaseModel):
     model_config = ConfigDict(alias_generator=to_snake, populate_by_name=True)
@@ -34,6 +31,3 @@ class GameCharacter(BaseModel):
         for field_name, value in zip(("nameId", "pokemonId", "thumbnailUrl"), args):
             data.setdefault(field_name, value)
         super().__init__(**data)
-
-    def toCsvString(self) -> str:
-        return "{0},{1},{2},\"{3}\"\n".format(self.gameId, self.characterId, self.pokemonId, self.thumbnailUrl)

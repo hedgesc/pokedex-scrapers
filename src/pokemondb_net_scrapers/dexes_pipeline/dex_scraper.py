@@ -1,5 +1,5 @@
+from pokedex_models.dex_character import DexCharacter
 from pokemondb_net_scrapers.dexes_pipeline.html import DexPage
-from pokemondb_net_scrapers.models.dex_character import DexCharacter
 from pokemondb_net_scrapers.utils import parsing
 
 

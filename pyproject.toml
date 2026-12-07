@@ -33,7 +33,11 @@ source = "vcs"
 fallback_version = "0.0.0"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/pokemondb_net_scrapers", "src/scraping_shared"]
+packages = [
+    "src/pokedex_models",
+    "src/scraping_shared",
+    "src/pokemondb_net_scrapers",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

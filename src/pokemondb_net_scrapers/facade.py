@@ -2,9 +2,15 @@
 
 These functions are the package surface. Page parsers stay in the pipeline
 packages. HTTP fetching lives in the sibling ``scraping_shared`` package so
-another site scraper can use it without importing this package.
+another site scraper can use it without importing this package. Domain models
+live in ``pokedex_models``.
 """
 
+from pokedex_models.character import Character
+from pokedex_models.character_seed import CharacterSeed
+from pokedex_models.dex_character import DexCharacter
+from pokedex_models.game_character_move import GameCharacterMove
+from pokedex_models.move import Move
 from pokemondb_net_scrapers.characters_pipeline import (
     CharacterMovesScraper,
     CharacterScraper,
@@ -12,11 +18,6 @@ from pokemondb_net_scrapers.characters_pipeline import (
 )
 from pokemondb_net_scrapers.config import settings
 from pokemondb_net_scrapers.dexes_pipeline import DexScraper
-from pokemondb_net_scrapers.models.character import Character
-from pokemondb_net_scrapers.models.character_seed import CharacterSeed
-from pokemondb_net_scrapers.models.dex_character import DexCharacter
-from pokemondb_net_scrapers.models.game_character_move import GameCharacterMove
-from pokemondb_net_scrapers.models.move import Move
 from pokemondb_net_scrapers.moves_pipeline import AllMovesScraper
 
 

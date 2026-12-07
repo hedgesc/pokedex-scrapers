@@ -1,4 +1,4 @@
-from pokemondb_net_scrapers.models.move import Move
+from pokedex_models.move import Move
 from pokemondb_net_scrapers.moves_pipeline.html import AllMovesPage
 from pokemondb_net_scrapers.utils import parsing
 

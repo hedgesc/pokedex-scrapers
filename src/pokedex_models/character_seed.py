@@ -1,7 +1,5 @@
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_snake
-
-from pokemondb_net_scrapers.utils import parsing
 
 
 class CharacterSeed(BaseModel):
@@ -21,15 +19,3 @@ class CharacterSeed(BaseModel):
         for field_name, value in zip(("name",), args):
             data.setdefault(field_name, value)
         super().__init__(**data)
-
-    @model_validator(mode="before")
-    @classmethod
-    def _default_name_id(cls, data):
-        if not isinstance(data, dict):
-            return data
-
-        name = data.get("name")
-        if name and "nameId" not in data and "name_id" not in data:
-            data["nameId"] = parsing.convertToId(name)
-
-        return data

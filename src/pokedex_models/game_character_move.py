@@ -1,8 +1,7 @@
 from pydantic import BaseModel, ConfigDict, model_validator
 from pydantic.alias_generators import to_snake
 
-from pokemondb_net_scrapers.models.game_move import GameMove
-from pokemondb_net_scrapers.utils import parsing
+from pokedex_models.game_move import GameMove
 
 
 class GameCharacterMove(BaseModel):
@@ -10,12 +9,12 @@ class GameCharacterMove(BaseModel):
 
     characterId: int
     dexName: str
-    dexNameId: str
+    dexNameId: str = ""
     generation: int
-    moveName: str
-    moveNameId: str
-    power: str
-    accuracy: str
+    moveName: str = ""
+    moveNameId: str = ""
+    power: str = ""
+    accuracy: str = ""
     learnedBy: str = ""
     learnedById: str = ""
     gameCharacterMoveId: int = 0
@@ -45,25 +44,4 @@ class GameCharacterMove(BaseModel):
             data.setdefault("learnedBy", game_move.learnedBy)
             data.setdefault("learnedById", game_move.learnedById)
 
-        dex_name = data.get("dexName", data.get("dex_name"))
-        if dex_name and "dexNameId" not in data and "dex_name_id" not in data:
-            data["dexNameId"] = parsing.convertToDexNameId(dex_name)
-
         return data
-
-    def getIsSuggested(self) -> str:
-        return "t" if self.isSuggested else "f"
-
-    def toCsvString(self) -> str:
-        return "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9}\n".format(
-            self.gameCharacterMoveId,
-            self.dexId,
-            self.characterId,
-            self.moveId,
-            self.generation,
-            self.getIsSuggested(),
-            self.power,
-            self.accuracy,
-            self.learnedBy,
-            self.learnedById,
-        )
