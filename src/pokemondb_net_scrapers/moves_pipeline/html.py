@@ -2,7 +2,7 @@
 
 from bs4 import Tag
 
-from pokemondb_net_scrapers.shared import web
+from scraping_shared import web
 
 
 class MoveRowTag:

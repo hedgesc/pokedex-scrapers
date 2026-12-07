@@ -1,6 +1,7 @@
+from pokedex_models.character import Character
+from pokedex_models.character_seed import CharacterSeed
 from pokemondb_net_scrapers.characters_pipeline.html import CharacterDetailPage
-from pokemondb_net_scrapers.models.character import Character
-from pokemondb_net_scrapers.models.character_seed import CharacterSeed
+from pokemondb_net_scrapers.urls import serebii_net_image
 
 
 class CharacterScraper:
@@ -28,9 +29,16 @@ class CharacterScraper:
         if final_evolution:
             character.finalEvolutionId = final_evolution
 
-        character.imageUrl2 = character.serebiiNetImage()
+        character.imageUrl2 = serebii_net_image(character.pokemonId)
         character.imageUrl1 = panel.select_image()
-        character.setBaseStats(panel.select_stats())
+        stats = panel.select_stats()
+        character.hp = stats.hp or 0
+        character.attack = stats.attack or 0
+        character.defense = stats.defense or 0
+        character.specialAttack = stats.specialAttack or 0
+        character.specialDefense = stats.specialDefense or 0
+        character.speed = stats.speed or 0
+        character.total = stats.total or 0
         types = panel.select_types()
 
         if types:

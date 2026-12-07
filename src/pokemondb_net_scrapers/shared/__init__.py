@@ -1,7 +1,5 @@
-"""Cross-pipeline HTML-selector helpers.
+"""pokemondb.net HTML-selector helpers shared across pipeline packages.
 
-Anything here is shared by more than one *_pipeline package's own
-_pokemondb_html.py, so it can't live private to any single one of them. This
-mirrors the old scraping/shared/infocard.py's role for the pre-pipeline
-scraping/pages/* modules.
+Site-agnostic HTTP/HTML utilities live in ``scraping_shared``. Markup that is
+specific to pokemondb.net (e.g. InfocardTag) stays here.
 """

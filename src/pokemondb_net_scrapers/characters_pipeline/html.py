@@ -8,11 +8,11 @@ same card markup.
 
 from bs4 import Tag
 
-from pokemondb_net_scrapers.models.character import BaseStats
-from pokemondb_net_scrapers.models.game_move import GameMove
+from pokedex_models.game_move import GameMove
+from pokemondb_net_scrapers.characters_pipeline.page_models import BaseStats
 from pokemondb_net_scrapers.shared.infocard_html import InfocardTag
 from pokemondb_net_scrapers.utils import parsing
-from pokemondb_net_scrapers.shared import web
+from scraping_shared import web
 
 __all__ = [
     "CharacterDetailPage",

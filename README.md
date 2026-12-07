@@ -1,5 +1,16 @@
 # pokedex-scrapers
-A project containing various Python scripts for scraping pokedex data
+
+A multi-package Python project for scraping pokedex data. Site scrapers share domain models and HTTP helpers so a second source (e.g. serebii.net) can reuse them without rewriting the relational row types.
+
+## Packages
+
+| Package | Role |
+| --- | --- |
+| `pokedex_models` | Site-agnostic pydantic models (`Character`, `Move`, `Dex`, joins…) plus CSV dump helpers |
+| `scraping_shared` | Site-agnostic HTTP fetch / BeautifulSoup helpers |
+| `pokemondb_net_scrapers` | pokemondb.net config, HTML pages, Scrapers, and facade |
+
+Install once; hatch ships all three import packages in the `pokedex-scrapers` distribution.
 
 ## Setup
 
@@ -11,34 +22,26 @@ cd pokedex-scrapers
 pip install -e ".[dev]"
 ```
 
-## Running the scraper
-
-There is no single full-scrape command — the package is mid-migration from its original `run.py` orchestrator to a set of per-entity pipelines (see `CLAUDE.md`), and `run.py` has been archived to `archive_v2/src/run.py` along with most of the code it drove.
-
-In its place, each pipeline is exported as one background job, meant to be scheduled independently (this project uses [RQ](https://python-rq.org/)) rather than run as one in-process script:
+## Using the pokemondb.net facade
 
 ```python
-from redis import Redis
-from rq import Queue
+from pokedex_models.csv import csv_fieldnames, to_csv_row
+import pokemondb_net_scrapers as scrapers
+import csv
 
-from pokemondb_net_scrapers.jobs import export_pipeline_to_csv
+seeds = scrapers.list_seed_characters()
+characters = [scrapers.build_character(seed) for seed in seeds[:10]]
 
-queue = Queue(connection=Redis())
-job = queue.enqueue(export_pipeline_to_csv, "characters")
+with open("characters.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(csv_fieldnames(type(characters[0])))
+    for character in characters:
+        writer.writerow(to_csv_row(character))
 ```
 
-`export_pipeline_to_csv(pipeline_name)` scrapes/loads that pipeline's data, exports it to a local CSV file, and returns the file's path. Only the pipeline name — a plain string — needs to cross the queue; everything else (the `Builder`, the cache client) is constructed inside the worker when the job runs. **Uploading the exported file anywhere is the job scheduler's responsibility, not this package's** — there's deliberately no storage/upload client here.
+This package does **not** write CSV files itself. `pokedex_models.csv` formats headers and row values (`list[str]` / `dict` with `{a,b}` list cells and `t`/`f` bools); the consumer owns paths and I/O.
 
-Currently registered pipeline names: `characters`, `dexes`, `games`, `dlcs`, `moves`, `games_characters`, `dlcs_characters`. (`dexes_characters_moves` doesn't have a pipeline yet, so it isn't an option here.)
-
-**Job ordering is the caller's responsibility, not this package's.** `games_characters` and `dlcs_characters` resolve `characterId`/`dexId` by reading the shared cache the `characters`/`dexes` jobs populate — if a dependent job runs before its dependency has finished, it raises (`CacheKeyNotFoundError` or similar) rather than waiting or guessing. Schedule `characters` and `dexes` before `games_characters`/`dlcs_characters`, and let your job queue's own retry policy handle a job that ran too early.
-
-Configuration (env vars, prefixed `POKEMONDB_`, or a `.env` file — see `config.py`):
-
-| Setting | Purpose | Default |
-| --- | --- | --- |
-| `POKEMONDB_REDIS_URL` | Backs the shared cache (`RedisCacheClient`) | `redis://localhost:6379/0` |
-| `POKEMONDB_CSV_OUTPUT_FOLDER` | Where each job writes its exported CSV | `data\` |
+Other facade entry points: `list_moves()`, `list_dex_characters(dex_id)`, `build_character_moves(seed)`.
 
 ## Running tests
 
@@ -46,11 +49,11 @@ Configuration (env vars, prefixed `POKEMONDB_`, or a `.env` file — see `config
 python -m pytest
 ```
 
-Run a single file or test:
+Tests live under `tests/<package>/` (mirroring the three packages), not inside `src/`.
 
 ```
-python -m pytest tests/test_config.py
-python -m pytest tests/test_config.py::test_default_base_url
+python -m pytest tests/pokedex_models
+python -m pytest tests/pokemondb_net_scrapers/test_config.py::test_default_base_url
 ```
 
 ## Versioning

@@ -1,8 +1,12 @@
+from bs4 import BeautifulSoup
+from pokedex_models.character_seed import CharacterSeed
+
 from pokemondb_net_scrapers.characters_pipeline import html as html_module
 from pokemondb_net_scrapers.characters_pipeline.character_moves_scraper import CharacterMovesScraper
 from pokemondb_net_scrapers.characters_pipeline.character_scraper import CharacterScraper
 from pokemondb_net_scrapers.characters_pipeline.national_dex_scraper import NationalDexScraper
-from pokemondb_net_scrapers.models.character_seed import CharacterSeed
+from pokemondb_net_scrapers.characters_pipeline.page_models import CharacterTab, DexMovesTab
+from pokemondb_net_scrapers.urls import serebii_net_image
 
 
 NATIONAL_DEX_HTML = """
@@ -97,6 +101,10 @@ MOVES_HTML = """
 """
 
 
+def makeTag(html):
+	return BeautifulSoup(html, "html.parser").find()
+
+
 def test_national_dex_scraper_lists_seed_characters(monkeypatch):
     monkeypatch.setattr(html_module.web, "getHtml", lambda url: NATIONAL_DEX_HTML)
 
@@ -112,7 +120,13 @@ def test_national_dex_scraper_lists_seed_characters(monkeypatch):
 
 def test_character_scraper_builds_base_form(monkeypatch):
     monkeypatch.setattr(html_module.web, "getHtml", lambda url: DETAIL_HTML)
-    seed = CharacterSeed("Bulbasaur", generation=1, pokemonId="0001", thumbnailUrl="thumb.png")
+    seed = CharacterSeed(
+        "Bulbasaur",
+        nameId="bulbasaur",
+        generation=1,
+        pokemonId="0001",
+        thumbnailUrl="thumb.png",
+    )
 
     character = CharacterScraper("https://example.com/pokedex/bulbasaur").build_character(seed)
 
@@ -123,12 +137,12 @@ def test_character_scraper_builds_base_form(monkeypatch):
     assert character.types == ["Grass", "Poison"]
     assert character.abilities == ["Overgrow"]
     assert character.imageUrl1 == "bulba.png"
-    assert character.imageUrl2 == character.serebiiNetImage()
+    assert character.imageUrl2 == serebii_net_image(character.pokemonId)
 
 
 def test_character_moves_scraper_builds_rows_for_each_game_tab(monkeypatch):
     monkeypatch.setattr(html_module.web, "getHtml", lambda url: MOVES_HTML)
-    seed = CharacterSeed("Bulbasaur", characterId=1)
+    seed = CharacterSeed("Bulbasaur", nameId="bulbasaur", characterId=1)
 
     rows = CharacterMovesScraper("https://example.com/pokedex/bulbasaur/moves/8").build_character_moves(seed)
 
@@ -139,3 +153,23 @@ def test_character_moves_scraper_builds_rows_for_each_game_tab(monkeypatch):
     assert rows[0].dexNameId == "sword-shield"
     assert rows[0].generation == 8
     assert rows[0].characterId == 1
+
+
+def test_character_tab_is_alternate_form():
+	tag = makeTag('<a href="#tab-basic">Basic</a>')
+	assert CharacterTab(0, tag).isAlternateForm() is False
+	assert CharacterTab(1, tag).isAlternateForm() is True
+
+
+def test_character_tab_reads_name_and_panel():
+	tag = makeTag('<a href="#tab-alolan">Alolan Form</a>')
+	tab = CharacterTab(1, tag)
+	assert tab.name == "Alolan Form"
+	assert tab.panel == "#tab-alolan"
+
+
+def test_dex_moves_tab_reads_name_and_panel_id():
+	tag = makeTag('<a href="#tab-moves-8">Generation 8</a>')
+	tab = DexMovesTab(tag)
+	assert tab.name == "Generation 8"
+	assert tab.panelId == "#tab-moves-8"

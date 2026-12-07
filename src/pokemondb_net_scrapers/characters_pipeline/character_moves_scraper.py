@@ -1,7 +1,8 @@
+from pokedex_models.character_seed import CharacterSeed
+from pokedex_models.game_character_move import GameCharacterMove
 from pokemondb_net_scrapers.characters_pipeline.html import CharacterMovesPage
 from pokemondb_net_scrapers.config import settings
-from pokemondb_net_scrapers.models.character_seed import CharacterSeed
-from pokemondb_net_scrapers.models.game_character_move import GameCharacterMove
+from pokemondb_net_scrapers.utils import parsing
 
 
 class CharacterMovesScraper:
@@ -14,7 +15,13 @@ class CharacterMovesScraper:
 
         for dex_name, moves in self._page.select_game_moves():
             for index, move in enumerate(moves):
-                row = GameCharacterMove(seed.characterId, dex_name, self._generation, move)
+                row = GameCharacterMove(
+                    seed.characterId,
+                    dex_name,
+                    self._generation,
+                    move,
+                    dexNameId=parsing.convertToDexNameId(dex_name),
+                )
 
                 if index < 4:
                     row.isSuggested = True

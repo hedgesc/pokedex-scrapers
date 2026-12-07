@@ -1,5 +1,6 @@
+from pokedex_models.character_seed import CharacterSeed
 from pokemondb_net_scrapers.characters_pipeline.html import NationalDexPage
-from pokemondb_net_scrapers.models.character_seed import CharacterSeed
+from pokemondb_net_scrapers.utils import parsing
 
 
 class NationalDexScraper:
@@ -18,6 +19,7 @@ class NationalDexScraper:
 
                 seeds.append(CharacterSeed(
                     name=name,
+                    nameId=parsing.convertToId(name),
                     generation=generation,
                     thumbnailUrl=card.select_image(),
                     pokemonId=card.select_pokemon_id(),
